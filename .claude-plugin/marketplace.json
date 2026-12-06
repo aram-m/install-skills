@@ -1,0 +1,12 @@
+{
+  "name": "install-skills",
+  "description": "/install-skills: starter skills, a design contract and a state contract for a new repo.",
+  "owner": { "name": "aram-m" },
+  "plugins": [
+    {
+      "name": "install-skills",
+      "source": "./",
+      "description": "Install starter web-UI skills into a repo and add DESIGN.md and explicit-state contracts to its CLAUDE.md."
+    }
+  ]
+}

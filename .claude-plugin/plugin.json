@@ -1,0 +1,7 @@
+{
+  "name": "install-skills",
+  "description": "Set up a new project in one step: install a starter set of web-UI skills into the repo and add a DESIGN.md contract (with Google's design.md linter) and an explicit-state contract to its CLAUDE.md.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "keywords": ["skills", "project-setup", "design-system", "design.md", "state-machines"]
+}
