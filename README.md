@@ -12,9 +12,10 @@ One command to set up a new project for Claude Code. Run `/install-skills` in th
 2. **Adds a Design contract** to `CLAUDE.md`: `DESIGN.md` in the [design.md](https://github.com/google-labs-code/design.md)
    format is the single source of tokens and rules; components name tokens, never raw values; code tokens are generated
    with `npx @google/design.md export`; `npx @google/design.md lint DESIGN.md` must pass after token changes.
-3. **Adds a State contract** to `CLAUDE.md`: every async flow and multi-step UI is a finite state machine typed as a
-   discriminated union on `status`; no boolean flag pairs that allow impossible states; no redundant (derivable) state;
-   every `switch` on `status` ends with an exhaustiveness check.
+3. **Adds a State contract** to `CLAUDE.md`, for UI, server, jobs and database alike: anything with a lifecycle is a finite
+   state machine typed as a discriminated union on `status`; transitions go through one `transition(state, event)` function;
+   stored records have an explicit `status` column instead of state inferred from nullable timestamps; no boolean flag pairs
+   that allow impossible states; no redundant or hidden state; every `switch` on `status` ends with an exhaustiveness check.
 
 It stops if you're not in the project root, never writes `DESIGN.md` before there is a design, and skips a contract that's
 already in `CLAUDE.md`. Ask for extras when you run it: "install-skills plus gsap".

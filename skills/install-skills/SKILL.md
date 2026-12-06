@@ -50,16 +50,25 @@ Append this section to the same file, right after the Design contract. Skip it i
 ```markdown
 ## State contract
 
-State is explicit: a piece of UI is always in exactly one named state.
+State is explicit everywhere (UI, server, background jobs, database): anything with a lifecycle is always in exactly one named state.
 
-- Every async flow (fetch, submit, upload) and every multi-step UI (wizard, onboarding, checkout) is a finite state machine,
-  typed as a discriminated union on `status`, e.g.
+- Anything that moves through stages is a finite state machine, typed as a discriminated union on `status`:
+  async calls (fetch, submit, upload), multi-step UI (wizard, onboarding, checkout), and domain records and processes
+  (order, subscription, payment, job, sync, connection), e.g.
   `type State = { status: "idle" } | { status: "loading" } | { status: "success"; data: Data } | { status: "error"; error: Error }`.
   Data that belongs to one state lives only in that state (`error` exists only when `status === "error"`).
-- No pairs of boolean flags (`isLoading`, `isError`, `isSent`…) that together allow impossible states. One `status` instead.
-- Never store redundant state: anything computable from props or other state is computed during render, not kept in sync with an effect.
+- Transitions live in one place: a pure `transition(state, event)` function (or reducer) returns the next state and rejects
+  moves that aren't allowed. Nothing else sets `status` directly.
+- Stored state is explicit too: a `status` column limited to the allowed values (enum or CHECK constraint), never inferred from
+  which nullable fields (`paid_at`, `cancelled_at`, `deleted_at`) happen to be set. Timestamps record when a transition
+  happened; they don't decide the state.
+- No pairs of boolean flags (`isLoading`, `isError`, `isActive`, `isCancelled`…) that together allow impossible states. One `status` instead.
+- Never store redundant state: anything computable from other state is computed, not kept in sync (in React: during render, not in an effect).
+- No hidden state: no module-level variables that functions read or change behind the caller's back. State is passed in and returned.
 - Every `switch` on `status` ends with an exhaustiveness check, so a new state that isn't handled is a type error:
   `default: { const _exhaustive: never = state; return _exhaustive; }`
+
+Plain data with no lifecycle (a name, a list, settings) stays plain data; don't wrap it in a state machine.
 ```
 
 ## 5. Finish
